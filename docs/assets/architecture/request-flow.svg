@@ -1,43 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 210" width="880" height="210" role="img"><title>원장과 집계에서 기간별 금융 정보를 조회하는 흐름</title><desc>사용자 확인 → 적재 범위 확인 → 원장 · 월 집계 조회 → 요약 · 또래 평균 응답. 무거래자는 0원으로 포함하고 미적재 기간은 NO_DATA로 구분한다.</desc>
-<style>
-  .box { fill: #f6f8fa; stroke: #57606a; stroke-width: 1.5; }
-  .hot { fill: #ffebe9; stroke: #cf222e; stroke-width: 2; }
-  .good { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
-  .accent { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.8; }
-  .panel { fill: none; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 6 5; }
-  .line { stroke: #57606a; stroke-width: 1.6; fill: none; }
-  .bad { stroke: #cf222e; stroke-width: 1.8; fill: none; }
-  .ok { stroke: #1a7f37; stroke-width: 1.8; fill: none; }
-  .blue { stroke: #0969da; stroke-width: 1.8; fill: none; }
-  .life { stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 4 4; }
-  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #1f2328; }
-  .t { font-size: 14.5px; font-weight: 600; }
-  .s { font-size: 12px; fill: #57606a; }
-  .h { font-size: 13.5px; font-weight: 700; }
-  .m { font-size: 11.5px; fill: #57606a; font-family: ui-monospace, Menlo, monospace; }
-  .red { fill: #cf222e; } .green { fill: #1a7f37; } .bluet { fill: #0969da; }
-  .ah { fill: #57606a; } .ahbad { fill: #cf222e; } .ahok { fill: #1a7f37; } .ahb { fill: #0969da; }
-</style>
-<defs>
-  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
-  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
-  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
-  <marker id="ablu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
-</defs>
-<rect class="box" x="20" y="55" width="175" height="80" rx="8"/>
-<text class="t" x="107.5" y="90.5" text-anchor="middle">사용자 확인</text>
-<text class="s" x="107.5" y="109.5" text-anchor="middle">토큰 → CurrentPersona</text>
-<rect class="accent" x="235" y="55" width="185" height="80" rx="8"/>
-<text class="t" x="327.5" y="90.5" text-anchor="middle">적재 범위 확인</text>
-<text class="s" x="327.5" y="109.5" text-anchor="middle">data_from ~ data_to</text>
-<rect class="good" x="460" y="55" width="185" height="80" rx="8"/>
-<text class="t" x="552.5" y="90.5" text-anchor="middle">원장 · 월 집계</text>
-<text class="s" x="552.5" y="109.5" text-anchor="middle">PostgreSQL SQL</text>
-<rect class="box" x="685" y="55" width="175" height="80" rx="8"/>
-<text class="t" x="772.5" y="90.5" text-anchor="middle">요약 · 또래 평균</text>
-<text class="s" x="772.5" y="109.5" text-anchor="middle">0원과 NO_DATA 구분</text>
-<path class="line" d="M195 95L233 95" marker-end="url(#a)"/>
-<path class="line" d="M420 95L458 95" marker-end="url(#a)"/>
-<path class="line" d="M645 95L683 95" marker-end="url(#a)"/>
-<text class="s" x="440" y="175" text-anchor="middle">무거래자는 0원으로 포함 · 미적재 기간은 NO_DATA(금액 null)로 분리</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356" role="img">
+  <title>FinMate API 전체 시스템 아키텍처</title>
+  <desc>finmate-app 5개 탭 요청이 Spring Boot 3.5 API를 거쳐 거래 원장(ledger_entry), 사전 집계(persona_month), 비동기 그림일기 · 포인트 원장으로 분기되는 구조</desc>
+  <defs>
+    <pattern id="dots-finmate-api-light" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#d5dce4" />
+    </pattern>
+    <marker id="arr-acc-finmate-api-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arr-base-finmate-api-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="919" height="355" rx="18" fill="#fafbfc" stroke="#e5e8eb" />
+  <rect x="1" y="1" width="918" height="354" rx="17" fill="url(#dots-finmate-api-light)" />
+  <rect x="18" y="18" width="204" height="320" rx="14" fill="#ffffff" fill-opacity="0.68" stroke="#e5e8eb" stroke-dasharray="4 4" />
+  <text x="34" y="41" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">CLIENT</text>
+  <rect x="274" y="18" width="236" height="320" rx="14" fill="#ffffff" fill-opacity="0.68" stroke="#e5e8eb" stroke-dasharray="4 4" />
+  <text x="290" y="41" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">APPLICATION</text>
+  <rect x="562" y="18" width="340" height="320" rx="14" fill="#ffffff" fill-opacity="0.68" stroke="#e5e8eb" stroke-dasharray="4 4" />
+  <text x="578" y="41" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">STORAGE &amp; PIPELINE</text>
+  <path d="M 206 176 L 290 176" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-acc-finmate-api-light)" />
+  <rect x="222.5" y="150" width="51" height="20" rx="6" fill="#ffffff" stroke="#e5e8eb" />
+  <text x="248" y="163.5" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">HTTPS</text>
+  <path d="M 494 148 C 534 148, 540 97, 580 97" fill="none" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#arr-base-finmate-api-light)" />
+  <path d="M 494 176 C 536 176, 544 189, 580 189" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-acc-finmate-api-light)" />
+  <path d="M 494 204 C 534 204, 540 281, 580 281" fill="none" stroke="#94a3b8" stroke-width="1.7" marker-end="url(#arr-base-finmate-api-light)" />
+  <path d="M 732 136 L 732 150" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-acc-finmate-api-light)" />
+  <rect x="34" y="118" width="172" height="116" rx="14" fill="#ffffff" stroke="#1f2937" stroke-width="1.3" />
+  <text x="50" y="142" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">finmate-app</text>
+  <text x="50" y="165" fill="#111827" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">모바일 웹앱</text>
+  <text x="50" y="187" fill="#4b5563" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">React 19 · 5개 탭</text>
+  <text x="50" y="206" fill="#4b5563" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">예산 · 피드 · 미션 · 기록</text>
+  <rect x="290" y="100" width="204" height="152" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+  <text x="306" y="124" fill="#059669" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">finmate-api</text>
+  <text x="306" y="147" fill="#111827" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">Spring Boot 3.5</text>
+  <text x="306" y="169" fill="#4b5563" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· JWT 쿠키 · 페르소나</text>
+  <text x="306" y="188" fill="#4b5563" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· data_from~to 경계</text>
+  <text x="306" y="207" fill="#4b5563" font-size="12" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">· 원장 · 미션 · 일기 API</text>
+  <rect x="580" y="58" width="304" height="78" rx="14" fill="#ffffff" stroke="#1f2937" stroke-width="1.3" />
+  <text x="596" y="82" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">PostgreSQL 16 · 원장</text>
+  <text x="868" y="82" text-anchor="end" fill="#059669" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">원본 진실</text>
+  <text x="596" y="105" fill="#111827" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">ledger_entry (432,000행)</text>
+  <rect x="580" y="150" width="304" height="78" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+  <text x="596" y="174" fill="#059669" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">사전 집계 · 1.67MB</text>
+  <text x="868" y="174" text-anchor="end" fill="#059669" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">68.3 → 3.5ms</text>
+  <text x="596" y="197" fill="#111827" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">persona_month (재생성 351ms)</text>
+  <rect x="580" y="242" width="304" height="78" rx="14" fill="#ffffff" stroke="#1f2937" stroke-width="1.3" />
+  <text x="596" y="266" fill="#57606a" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">Idempotent Tables</text>
+  <text x="868" y="266" text-anchor="end" fill="#059669" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">상태선점 · 멱등</text>
+  <text x="596" y="289" fill="#111827" font-size="15" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, &quot;Pretendard&quot;, &quot;Apple SD Gothic Neo&quot;, &quot;Segoe UI&quot;, sans-serif">diary_entry · point_ledger</text>
 </svg>
