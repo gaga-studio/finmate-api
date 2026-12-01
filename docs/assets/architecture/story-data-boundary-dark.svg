@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" width="880" height="310" role="img"><title>적재 완료 구간을 기준으로 무거래 0원과 미적재 NO_DATA를 구분하는 흐름</title><desc>요청 기간이 data_from~data_to 안에 있으면 무거래자도 0원으로 포함하고, 범위 밖이면 NO_DATA로 분리해 평균 왜곡을 막는다.</desc>
+<style>
+  .box { fill: #161b22; stroke: #8b949e; stroke-width: 1.5; }
+  .hot { fill: #3d1214; stroke: #ff7b72; stroke-width: 2; }
+  .good { fill: #12261e; stroke: #3fb950; stroke-width: 2; }
+  .accent { fill: #122138; stroke: #58a6ff; stroke-width: 1.8; }
+  .panel { fill: none; stroke: #3d444d; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .line { stroke: #8b949e; stroke-width: 1.6; fill: none; }
+  .bad { stroke: #ff7b72; stroke-width: 1.8; fill: none; }
+  .ok { stroke: #3fb950; stroke-width: 1.8; fill: none; }
+  .blue { stroke: #58a6ff; stroke-width: 1.8; fill: none; }
+  .life { stroke: #6e7681; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  text { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #e6edf3; }
+  .t { font-size: 14.5px; font-weight: 600; }
+  .s { font-size: 12px; fill: #9198a1; }
+  .h { font-size: 13.5px; font-weight: 700; }
+  .m { font-size: 11.5px; fill: #9198a1; font-family: ui-monospace, Menlo, monospace; }
+  .red { fill: #ff7b72; } .green { fill: #3fb950; } .bluet { fill: #58a6ff; }
+  .ah { fill: #8b949e; } .ahbad { fill: #ff7b72; } .ahok { fill: #3fb950; } .ahb { fill: #58a6ff; }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahbad" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahok" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="ablu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="20" y="108" width="170" height="84" rx="8"/>
+<text class="t" x="105.0" y="136.0" text-anchor="middle">조회 요청</text>
+<text class="s" x="105.0" y="155.0" text-anchor="middle">기준일 · 기간</text>
+<text class="s" x="105.0" y="174.0" text-anchor="middle">일간 · 주간 · 월간</text>
+<rect class="accent" x="240" y="108" width="200" height="84" rx="8"/>
+<text class="t" x="340.0" y="136.0" text-anchor="middle">적재 범위 검사</text>
+<text class="s" x="340.0" y="155.0" text-anchor="middle">data_from ~ data_to</text>
+<text class="s" x="340.0" y="174.0" text-anchor="middle">완전 적재 여부 판정</text>
+<path class="blue" d="M190 150L238 150" marker-end="url(#ablu)"/>
+<rect class="good" x="500" y="32" width="360" height="100" rx="8"/>
+<text class="t green" x="680.0" y="68.0" text-anchor="middle">범위 안 — 거래 없음 = 0원</text>
+<text class="s" x="680.0" y="87.0" text-anchor="middle">실제 지출이 없는 무거래자 200명도</text>
+<text class="s" x="680.0" y="106.0" text-anchor="middle">0원으로 또래 평균 분모에 포함</text>
+<rect class="hot" x="500" y="168" width="360" height="100" rx="8"/>
+<text class="t red" x="680.0" y="204.0" text-anchor="middle">범위 밖 — 미적재 = NO_DATA</text>
+<text class="s" x="680.0" y="223.0" text-anchor="middle">자료가 없는 월은 금액을 null로 응답</text>
+<text class="s" x="680.0" y="242.0" text-anchor="middle">0원 처리로 인한 평균 하락 · 왜곡 차단</text>
+<path class="ok" d="M440 132L498 82" marker-end="url(#ao)"/>
+<path class="bad" d="M440 168L498 218" marker-end="url(#ab)"/>
+</svg>
