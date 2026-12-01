@@ -14,14 +14,15 @@
 
 20대 청년 97명 설문에서 **78%**가 금융관리 필요성을 알면서도 "무엇부터 해야 할지 몰라서" 실행을 미뤘습니다. 108명 홈 화면 컨셉 테스트로 검증한 5개 모바일 탭이 이 백엔드의 거래 원장(`ledger_entry`)과 파생 테이블을 직접 읽고 씁니다.
 
-![FinMate 마이 화면과 하단 5개 탭](docs/assets/screens/demo-desktop.png)
-
-<details>
-<summary>모바일 화면 보기</summary>
-
-<img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="300" />
-
-</details>
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="docs/assets/screens/demo-mobile.png" alt="FinMate 마이 모바일 화면" width="160" /><br/><sub><b>1. 마이</b><br/><code>/me/overview</code></sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/feed-mobile.png" alt="FinMate 피드 모바일 화면" width="160" /><br/><sub><b>2. 피드</b><br/><code>/me/peers</code></sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/missions-mobile.png" alt="FinMate 미션 모바일 화면" width="160" /><br/><sub><b>3. 미션</b><br/><code>/me/missions</code></sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/diary-mobile.png" alt="FinMate 기록 모바일 화면" width="160" /><br/><sub><b>4. 기록</b><br/><code>/me/diary/{date}</code></sub></td>
+    <td align="center" width="20%"><img src="docs/assets/screens/insights-mobile.png" alt="FinMate 분석 모바일 화면" width="160" /><br/><sub><b>5. 분석</b><br/><code>/me/projection</code></sub></td>
+  </tr>
+</table>
 
 | 앱 화면 | 호출 API | 읽고 쓰는 테이블 | 핵심 규칙 |
 |---|---|---|---|
@@ -41,16 +42,9 @@
 
 실제 로그인 계정(`finmate_user`)과 비교용 합성 인구(`persona`)를 분리해, 데모 계정이 바뀌어도 2,000명 모집단 통계가 오염되지 않도록 설계했습니다.
 
-```text
-finmate_user ──(1:1)──▶ persona (income_band, data_from ~ data_to)
-                           ├──▶ ledger_entry    (원본 거래 원장 · 유일한 진실)
-                           ├──▶ persona_month   (사람 × 월 사전 집계 · 1.67MB)
-                           ├──▶ persona_mission + point_ledger (UNIQUE: persona_id, idempotency_key)
-                           └──▶ diary_entry     (UNIQUE: persona_id, entry_date)
-                                  └─ PENDING ──▶ SUBMITTED ──▶ READY / FAILED
-                                       ▲             │
-                                       └── submitted_at 초과 시 회수 · 최대 3회 재시도
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-erd-dark.png"><img src="docs/assets/architecture/domain-erd-light.png" alt="FinMate API 도메인 스키마와 테이블 관계" width="960"/></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-diary-state-dark.png"><img src="docs/assets/architecture/domain-diary-state-light.png" alt="FinMate AI 그림일기 비동기 상태 기계" width="960"/></picture>
 
 ## 주요 설계 결정과 트레이드오프
 
