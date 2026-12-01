@@ -45,7 +45,7 @@ FinMate는 또래의 금융 생활을 구경하고, 내 소비를 돌아보고, 
 | 재작성 쿼리 + 커버링 인덱스 | 9.8ms | 10.0ms | 10.5ms | 25.5MB | 미채택 |
 | **사람 × 월 사전 집계** | **3.5ms** | **4.7ms** | **5.0ms** | **1.67MB** | **채택** |
 
-네 대안 모두 4개 소득대의 인원수와 원 단위 반올림 평균이 일치하는 것을 확인했습니다. 원표본과 실행 계획은 [`docs/evidence/2026-10-02/peer-comparison/`](docs/evidence/2026-10-02/peer-comparison/)에 보존했습니다.
+네 대안 모두 4개 소득대의 인원수와 원 단위 반올림 평균이 일치하는 것을 확인했습니다. 원표본은 [`docs/evidence/2026-10-02/peer-comparison/samples.csv`](docs/evidence/2026-10-02/peer-comparison/samples.csv)에, 전체 조건은 [`docs/PERF_RESULT.md`](docs/PERF_RESULT.md)에 보존했습니다.
 
 ## 2. 무거래 0원과 미적재 기간이 섞여 평균이 왜곡된다
 
