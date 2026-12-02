@@ -59,7 +59,7 @@
 | 재작성 쿼리 + 커버링 인덱스 | 9.8ms | 10.0ms | 10.5ms | 25.5MB | 인덱스 크기 부담(사전 집계의 15배)으로 미채택 |
 | **사람 × 월 사전 집계** | **3.5ms** | **4.7ms** | **5.0ms** | **1.67MB** | **채택 (전 대안 4개 소득대 원 단위 평균 일치)** |
 
-- **포기한 것과 전환 기준**: `MonthlyRollup.rebuildAll`은 배치 적재 기반 구조에 맞춰 단일 트랜잭션 `DELETE → INSERT`(351ms)로 마지막 거래 삭제 시 잔여 집계를 0건으로 차단했습니다. 실시간 거래 쓰기 API가 늘면 원장 쓰기와 해당 사용자 월 행 증분 갱신을 같은 트랜잭션으로 전환해야 합니다.
+- **제약 · 전환 기준**: `MonthlyRollup.rebuildAll`은 배치 적재 기반 구조에 맞춰 단일 트랜잭션 `DELETE → INSERT`(351ms)로 마지막 거래 삭제 시 잔여 집계를 0건으로 차단했습니다. 실시간 거래 쓰기 API가 늘면 원장 쓰기와 해당 사용자 월 행 증분 갱신을 같은 트랜잭션으로 전환해야 합니다.
 
 <details>
 <summary>실제 PostgreSQL EXPLAIN (ANALYZE, BUFFERS) 비교 보기</summary>
@@ -83,17 +83,17 @@ Sort (actual time=3.414..3.415 rows=4)
 
 ### 2. 미션 진행률 미저장 & 포인트 잔액 UPDATE 대신 원장(`point_ledger`)
 
-- **왜 이렇게 정했나**: 챌린지 진행률을 별도 컬럼에 저장하면 원장 수정 시 값이 어긋나고, 포인트 잔액을 `UPDATE`하면 이중 지급을 사후에 추적할 수 없습니다.
-- **선택**: 달성 여부는 매번 원장에서 계산하고, 보상만 `point_ledger`에 `UNIQUE(persona_id, idempotency_key)`로 append-only 기록해 이중 지급을 DB 제약으로 차단했습니다.
+- **배경**: 챌린지 진행률을 별도 컬럼에 저장하면 원장 수정 시 값이 어긋나고, 포인트 잔액을 `UPDATE`하면 이중 지급을 사후에 추적할 수 없습니다.
+- **설계**: 달성 여부는 매번 원장에서 계산하고, 보상만 `point_ledger`에 `UNIQUE(persona_id, idempotency_key)`로 append-only 기록해 이중 지급을 DB 제약으로 차단했습니다.
 
 ### 3. 외부 AI 그림일기(3~6초): DB 행 잠금 대신 상태 값 선점
 
-- **왜 이렇게 정했나**: fal.ai(FLUX) 호출이 3~6초 걸리므로 트랜잭션 안에서 외부 호출을 하거나 행 잠금을 쥐면 커넥션 풀이 고갈되고, 트랜잭션을 끊으면 두 인스턴스가 같은 날짜 그림을 중복 생성합니다.
-- **선택**: `UNIQUE(persona_id, entry_date)`로 하루 1행을 보장하고, 워커가 DB 상태(`PENDING → SUBMITTED`)를 먼저 선점한 뒤 외부 API를 호출합니다. `submitted_at` 기준 무응답 작업은 회수해 최대 3회 재시도합니다.
+- **배경**: fal.ai(FLUX) 호출이 3~6초 걸리므로 트랜잭션 안에서 외부 호출을 하거나 행 잠금을 쥐면 커넥션 풀이 고갈되고, 트랜잭션을 끊으면 두 인스턴스가 같은 날짜 그림을 중복 생성합니다.
+- **설계**: `UNIQUE(persona_id, entry_date)`로 하루 1행을 보장하고, 워커가 DB 상태(`PENDING → SUBMITTED`)를 먼저 선점한 뒤 외부 API를 호출합니다. `submitted_at` 기준 무응답 작업은 회수해 최대 3회 재시도합니다.
 
 ### 4. 무거래 0원과 미적재 기간(`NO_DATA`) 경계 분리
 
-- **선택**: `OverviewService` · `PeerCompareService`가 페르소나별 적재 완료 범위(`data_from` ~ `data_to`)를 먼저 검사해, 적재 범위 안 무거래자(200명)는 0원으로 평균에 포함하고 적재 전 기간은 `NO_DATA`(`null`)로 분리했습니다.
+- **설계**: `OverviewService` · `PeerCompareService`가 페르소나별 적재 완료 범위(`data_from` ~ `data_to`)를 먼저 검사해, 적재 범위 안 무거래자(200명)는 0원으로 평균에 포함하고 적재 전 기간은 `NO_DATA`(`null`)로 분리했습니다.
 
 ## 코드 읽기 지도 (Start Here)
 
