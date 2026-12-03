@@ -36,15 +36,66 @@
 
 거래 원장(`ledger_entry`)을 유일한 기준 데이터로 두고, 읽기 비용이 큰 또래 비교만 `persona_month` 사전 집계로 분리했습니다. 일반 인증은 JPA를, 대량 적재 · 집계는 SQL(JDBC)로 분리해 엔티티 로딩 비용을 피했습니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/architecture-dark.svg"><img src="docs/assets/architecture/architecture-light.svg" alt="FinMate API 전체 시스템 아키텍처" width="920"/></picture>
+```mermaid
+flowchart LR
+  App["finmate-app<br/>React 19 · 5개 탭"] -->|HTTPS · JWT| API["finmate-api<br/>Spring Boot 3.5"]
+  API -->|JDBC 원장 조회 · 배치 적재| Ledger["PostgreSQL · ledger_entry<br/>887,002행 기준 원장"]
+  Ledger -->|단일 TX 재생성 351ms| Peer["persona_month<br/>사전 집계 1.67MB · p50 3.5ms"]
+  API -->|또래 비교 조회| Peer
+  API -->|비동기 상태 선점| Fal["fal.ai FLUX<br/>AI 그림일기 6화풍"]
+```
 
 ## 도메인 모델과 상태 전이
 
 실제 로그인 계정(`finmate_user`)과 비교용 합성 인구(`persona`)를 분리해, 데모 계정이 바뀌어도 2,000명 모집단 통계가 오염되지 않도록 설계했습니다.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-erd-dark.png"><img src="docs/assets/architecture/domain-erd-light.png" alt="FinMate API 도메인 스키마와 테이블 관계" width="960"/></picture>
+```mermaid
+erDiagram
+  FINMATE_USER ||--o{ LEDGER_ENTRY : owns
+  PERSONA ||--o{ LEDGER_ENTRY : synthetic_population
+  PERSONA ||--o{ PERSONA_MONTH : monthly_rollup
+  FINMATE_USER ||--o{ MISSION : participates
+  FINMATE_USER ||--o{ POINT_LEDGER : earns_idempotent
+  PERSONA ||--o{ DIARY_ENTRY : one_per_day
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture/domain-diary-state-dark.png"><img src="docs/assets/architecture/domain-diary-state-light.png" alt="FinMate AI 그림일기 비동기 상태 기계" width="960"/></picture>
+  FINMATE_USER {
+    bigint id PK
+    varchar email UK
+    bigint persona_id FK
+  }
+  PERSONA {
+    bigint id PK
+    varchar income_band
+  }
+  LEDGER_ENTRY {
+    bigint id PK
+    bigint persona_id FK
+    date tx_date
+    int amount
+    varchar category
+  }
+  PERSONA_MONTH {
+    bigint persona_id PK
+    char ym PK
+    bigint total_spent
+  }
+  DIARY_ENTRY {
+    bigint id PK
+    bigint persona_id UK
+    date entry_date UK
+    varchar status
+  }
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING : POST /diary (UNIQUE persona_id, entry_date 선점)
+  PENDING --> GENERATING : 비동기 워커 fal.ai 호출
+  GENERATING --> READY : 이미지 저장 완료
+  GENERATING --> FAILED : 외부 API 오류 · 타임아웃
+  FAILED --> PENDING : 재시도 요청
+  READY --> [*]
+```
 
 ## 주요 설계 결정과 트레이드오프
 
